@@ -10,18 +10,27 @@
 - For each visualization (good and bad):  
     - Explain (with reference to material covered up to date, along with readings and other scholarly sources, as needed) why you classified that visualization the way you did.
       ```
-      Your answer...
+      Both are visualizations for homelessness in Toronto:
+
+      The bad example is a Tableau, from Toronto Public Health, showing deaths in the homeless population.
+    https://public.tableau.com/app/profile/tphseu/viz/DeathsofPeopleExperiencingHomelessness2_0/HomelessDeaths3_0
+
+    I chose this as a bad example, referring to our first activity in Module 1, when considering what the goal of this visualization are and the organization it originates from. 
+
+    I think the visualizations in this Tableau do not illustrate any conclusions from the data. While I understand that Toronto Public Health needs to be neutral and wants a blank page as mentioned in Module 4, there's no clarity in what the statistics are meant to convey. The colours chosen as well are not friendly, as they are both bright colours. The choice of tables for causes and place of death also are not clear with respect to visualizing trendlines.
 
 
+    The good example is a map, from The Local, a local newspaper showing the homeless encampments between two timepoints.
+    https://thelocal.to/toronto-encampment-analysis/
 
-
-
-
+    Despite being more simple than the previous visualization, I think it balances all qualities that make a good visualization. As we discussed, I think this is a visually appealing graph whose interactions are also captivating (aesthetics). It conveys its message clearly, understanding what angle they are trying to approach this topic. I also think they're choice of picking the same day and city four years apart, shows that the graph is trying to be accurate and remove potential biases. 
 
       ```
     - How could this data visualization have been improved?  
       ```
-      Your answer...
+    For the bad visualization, most issues come from how categorization worked in many of the figures. For example, in deaths per year, it is separated by January to June, then July to December. In the context of homeless deaths, winter is a deadlier time for those experiencing homelessness, therefore it should be categorized based on season. The per month graph should be a cumulative graph to better depict trends. Lastly, only relevant cause of deaths should be shown (i.e. combine pending/unknown).
+
+   For the good visualization, I think it would succeed better as a visualization if it had a breakdown by boroughs (North York encampments vs Downtown encampments). I think an addition of a colour scale to correspond with size would make it easier to accurately illustrate the size of the encapments.
 
 
 
