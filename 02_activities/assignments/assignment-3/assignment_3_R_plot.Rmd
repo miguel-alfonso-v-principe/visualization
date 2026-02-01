@@ -1,0 +1,172 @@
+---
+title: "assignment_3"
+output: html_document
+date: "2026-01-29"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## 
+
+```{r}
+## the matplotlib but for R :)
+library(tidyverse)
+
+```
+
+```{r}
+##get the dataset (locally so need to change to your local drive)
+setwd("C:/Users/migue/Documents/dsi_phd_cert_local/visualization/02_activities/assignments")
+line6 <- read_csv("./ttc_lrt_delays.csv")
+
+```
+
+```{r}
+##drop anything that isnt a delay, or not a vehicle or not a location
+line6_delays <- line6 %>%
+  filter(`Min Delay` > 0) %>%
+  filter(!`Vehicle` %in% c(0,73)) %>%
+  filter(!`Station` %in% c("FWMSF", "KENNEDY STATION", "NORTH HANDOVER", "APPRAOACHING AT FINCH", "HAND OVER PLATFORM", "FINCH WEST AND HIGHW"))
+
+## remove weird ()
+line6_delays$Station <- gsub("[()]", "", line6_delays$Station)
+
+```
+
+```{r}
+## get the coordinates for each station (taken from Google Maps) and also coalesce names that mean the same station
+line6_delays <- line6_delays %>% 
+  mutate(
+    latitude = case_when(
+      Station == "ALBION STOP" ~ 43.741146,
+      Station == "DRIFTWOOD STOP" ~ 43.757983,
+      Station == "DUNCANWOODS STOP" ~ 43.748865,
+      Station == "EMERY STOP" ~ 43.752127,
+      Station %in% c("FINCH WEST FWLRT STATI", "FINCH WEST LRV STOP", "FINCH WEST STATION", "FINCH WEST TO SENTINEL") ~ 43.763678,
+      Station %in% c("HUMBER COLLEGE", "HUMBER COLLEGE STATION", "HUMBER COLLEGE STOP", "HUMBER COLLEGE STOP -",  "HUMBER COLLEGE STOP A") ~ 43.729945,
+      Station %in% c("ISLINGTON", "ROWNTREE MILLS STOP", 'ROWNTREE MILLS STOP A') ~ 43.746208,
+      Station %in% c("JANE AND FINCH", "JANE AND FINCH STOP", "JANE FWLRT STOP", "YORKGATE", "YORKGATE BLVD") ~ 43.757374,
+      Station == "MARTIN GROVE STOP" ~ 43.736883,
+      Station %in% c("MILVAN RUMIKE STOP", "MILVAN RUMIKE STOP TO") ~ 43.750030,
+      Station == "MOUNT OLIVE STOP" ~ 43.743359,
+      Station == "NORFINCH OAKDALE STOP" ~ 43.756071,
+      Station == "PEARLDALE STOP" ~ 43.747874,
+      Station %in% c("SENTINAL STOP", "SENTINEL STOP") ~  43.761235,
+      Station %in% c("SIGNET ARROW STOP", "SIGNET ARROW STOP TO F") ~ 43.753345,
+      Station == "STEVENSON STOP" ~ 43.743176,
+      Station == "TOBERMORY STOP" ~ 43.759373,
+      Station == "WESTMORE STOP" ~ 43.734792,
+    ),
+    longitude = case_when(
+      Station == "ALBION STOP" ~ -79.589156,
+      Station == "DRIFTWOOD STOP" ~ -79.513377,
+      Station == "DUNCANWOODS STOP" ~ -79.557629,
+      Station == "EMERY STOP" ~ -79.542419,
+      Station %in% c("FINCH WEST FWLRT STATI", "FINCH WEST LRV STOP", "FINCH WEST STATION", "FINCH WEST TO SENTINEL") ~ -79.490182,
+      Station %in% c("HUMBER COLLEGE", "HUMBER COLLEGE STATION", "HUMBER COLLEGE STOP", "HUMBER COLLEGE STOP -",  "HUMBER COLLEGE STOP A") ~ -79.601364,
+      Station %in% c("ISLINGTON", "ROWNTREE MILLS STOP", "ROWNTREE MILLS STOP A") ~ -79.568674,
+      Station %in% c("JANE AND FINCH", "JANE AND FINCH STOP", "JANE FWLRT STOP", "YORKGATE", "YORKGATE BLVD") ~ -79.517687,
+      Station == "MARTIN GROVE STOP" ~ -79.591711,
+      Station %in% c("MILVAN RUMIKE STOP", "MILVAN RUMIKE STOP TO") ~ -79.552356,
+      Station == "MOUNT OLIVE STOP" ~ -79.582116,
+      Station == "NORFINCH OAKDALE STOP" ~ -79.524347,
+      Station == "PEARLDALE STOP" ~ -79.562470,
+      Station %in% c("SENTINAL STOP", "SENTINEL STOP") ~ -79.500150,
+      Station %in% c("SIGNET ARROW STOP", "SIGNET ARROW STOP TO F") ~ -79.536323,
+      Station == "STEVENSON STOP" ~ -79.587229,
+      Station == "TOBERMORY STOP" ~ -79.508041,
+      Station == "WESTMORE STOP" ~ -79.600999
+    ),
+    station_name = case_when(
+      Station == "ALBION STOP" ~ "Albion",
+      Station == "DRIFTWOOD STOP" ~ "Driftwood",
+      Station == "DUNCANWOODS STOP" ~ "Duncanwoods",
+      Station == "EMERY STOP" ~ "Emery",
+      Station %in% c("FINCH WEST FWLRT STATI", "FINCH WEST LRV STOP", "FINCH WEST STATION", "FINCH WEST TO SENTINEL") ~ "Finch West",
+      Station %in% c("HUMBER COLLEGE", "HUMBER COLLEGE STATION", "HUMBER COLLEGE STOP", "HUMBER COLLEGE STOP -",  "HUMBER COLLEGE STOP A") ~ "Humber College",
+      Station %in% c("ISLINGTON", "ROWNTREE MILLS STOP", "ROWNTREE MILLS STOP A") ~ "Rowntree Mills",
+      Station %in% c("JANE AND FINCH", "JANE AND FINCH STOP", "JANE FWLRT STOP", "YORKGATE", "YORKGATE BLVD") ~ "Jane and Finch",
+      Station == "MARTIN GROVE STOP" ~ "Martin Grove",
+      Station %in% c("MILVAN RUMIKE STOP", "MILVAN RUMIKE STOP TO") ~ "Milvan Rumike",
+      Station == "MOUNT OLIVE STOP" ~ "Mount Olive",
+      Station == "NORFINCH OAKDALE STOP" ~ "Norfinch Oakdale",
+      Station == "PEARLDALE STOP" ~ "Pearldale",
+      Station %in% c("SENTINAL STOP", "SENTINEL STOP") ~ "Sentinel",
+      Station %in% c("SIGNET ARROW STOP", "SIGNET ARROW STOP TO F") ~ "Signet Arrow",
+      Station == "STEVENSON STOP" ~ "Stevenson",
+      Station == "TOBERMORY STOP" ~ "Tobermory",
+      Station == "WESTMORE STOP" ~ "Westmore"
+    )
+  )
+
+
+```
+
+```{r}
+##summary statistics for each station
+avg_delay_station <- line6_delays %>%
+  group_by(station_name) %>%
+  dplyr::summarise(average_delay = mean(`Min Delay`),
+                   total_delay = sum(`Min Delay`)) %>%
+  filter(!is.na(station_name))
+
+line6_coords <- line6_delays %>%
+  select(station_name, latitude, longitude)
+
+##do an SQL-style left join between summary statistics and the long-lat
+avg_delay_station2 <- left_join(avg_delay_station, line6_coords)
+
+##get only the first instance (all the same)
+avg_delay_station2 <- avg_delay_station2 %>%
+  distinct()
+```
+
+```{r}
+#library
+library(leaflet)
+
+
+## the colourpalette for the delay
+pal <- colorNumeric(
+  palette = c("lightgreen", "gold", "maroon"),
+  domain  = avg_delay_station2$average_delay
+)
+## determines size of circle
+avg_delay_station2$rad <- 6 + (avg_delay_station2$total_delay/50)
+
+##annotation for notes
+rr <- htmltools::HTML("Delays on Line 6 Stations for December 2025. <br> 
+                      Larger circles represent higher <u>total delays</u> in December 2025. 
+                      <br> Delays within Maintenance or not specified were removed.
+                      <br> Taken from the Toronto Open Data Portal")
+
+
+##get OSM from leaflet
+leaflet(avg_delay_station2) %>%
+  addProviderTiles("OpenStreetMap", 
+                   group = "OpenStreetMap") %>%
+  addCircleMarkers(
+    lng = avg_delay_station2$longitude, #longitude
+    lat = avg_delay_station2$latitude, #lat
+    radius = avg_delay_station2$rad, ##refer back to rad function
+    fillColor = ~pal(avg_delay_station2$average_delay), ##use average delay to determine colour
+    fillOpacity = 0.8, #opacity
+    color = "#333", ##edge colour
+    weight = 1,
+    popup = ~paste(avg_delay_station2$station_name, "Station,", "Average Delay:", round(avg_delay_station2$average_delay,1), "minutes") ##this is what shows up when you click a point
+  )  %>%
+    addLegend(
+    "bottomright",
+    pal = pal,
+    bins = 5,
+    values = avg_delay_station2$average_delay,
+    title = htmltools::HTML("Line 6 Average Delays <br> (in Minutes)"),
+    opacity = 1
+  ) %>%
+   addControl(rr, position = "bottomleft") ## this is the bottom annotation
+
+
+
+```
